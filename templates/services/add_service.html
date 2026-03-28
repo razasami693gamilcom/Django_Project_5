@@ -1,0 +1,318 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Service — Home Services{% endblock %}
+
+{% block content %}
+<style>
+  .service-form-container {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .category-guide {
+    background: rgba(59, 130, 246, 0.05);
+    border: 2px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    display: none;
+  }
+
+  .category-guide.active {
+    display: block;
+    animation: slideDown 0.3s ease;
+  }
+
+  @keyframes slideDown {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .category-guide h3 {
+    color: var(--accent);
+    margin: 0 0 0.5rem 0;
+    font-size: 1.1rem;
+  }
+
+  .category-guide p {
+    font-size: 0.95rem;
+    margin: 0.5rem 0;
+    color: var(--text);
+  }
+
+  .example-services {
+    background: white;
+    border-left: 4px solid var(--accent);
+    padding: 1rem;
+    margin: 1rem 0 0 0;
+    border-radius: 0.3rem;
+  }
+
+  .example-services strong {
+    color: var(--accent);
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+
+  .service-example {
+    display: inline-block;
+    background: var(--accent);
+    color: white;
+    padding: 0.4rem 0.8rem;
+    border-radius: 0.25rem;
+    font-size: 0.85rem;
+    margin-right: 0.5rem;
+    margin-bottom: 0.5rem;
+    border-radius: 20px;
+  }
+
+  .title-warning {
+    background: rgba(239, 68, 68, 0.05);
+    border-left: 4px solid var(--danger);
+    padding: 0.75rem;
+    border-radius: 0.3rem;
+    font-size: 0.9rem;
+    color: var(--danger);
+    margin-top: 0.5rem;
+    display: flex;
+    align-items: start;
+    gap: 0.5rem;
+  }
+
+  .title-warning strong {
+    display: block;
+    margin-bottom: 0.25rem;
+  }
+
+  .form-error {
+    background: rgba(239, 68, 68, 0.1);
+    border-left: 4px solid var(--danger);
+    padding: 1rem;
+    border-radius: var(--radius);
+    margin-bottom: 1rem;
+  }
+
+  .form-error ul {
+    margin: 0;
+    padding-left: 1.5rem;
+  }
+
+  .form-error li {
+    color: var(--danger);
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+  }
+
+  .help-text {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 0.25rem;
+    display: block;
+  }
+</style>
+
+<div class="service-form-container">
+  <h1>📝 Add New Service</h1>
+  <p>Provide details about your service to start offering it to customers.</p>
+
+  <!-- Display form-level errors -->
+  {% if form.non_field_errors %}
+    <div class="form-error">
+      <strong>⚠️ Please fix the following:</strong>
+      <ul>
+        {% for error in form.non_field_errors %}
+          <li>{{ error }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  <!-- Display title-category mismatch warning -->
+  {% if warning_message %}
+    <div style="background: rgba(245, 158, 11, 0.1); border-left: 4px solid #f59e0b; padding: 1rem; border-radius: var(--radius); margin-bottom: 1.5rem;">
+      <strong style="color: #d97706; display: block; margin-bottom: 0.5rem;">💡 Tip for Better Discoverability</strong>
+      <p style="color: #92400e; margin: 0; font-size: 0.95rem;">
+        {{ warning_message }}
+      </p>
+    </div>
+  {% endif %}
+  <div id="categoryGuide" class="category-guide">
+    <h3 id="guideCategoryName">Select a Category</h3>
+    <p id="guideCategoryDesc">Choose a category for your service to see helpful guidance.</p>
+    <div id="guideExamples" class="example-services" style="display: none;">
+      <strong>💡 Typical services in this category:</strong>
+      <div id="exampleList"></div>
+    </div>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" style="margin-top: 1.5rem;">
+    {% csrf_token %}
+    
+    <!-- Category Field -->
+    <div style="margin-bottom: 1.5rem;">
+      <label for="id_category" style="display: block; margin-bottom: 0.5rem; font-weight: 500;">
+        📂 Category <span style="color: var(--danger);">*</span>
+      </label>
+      {{ form.category }}
+      <span class="help-text">Choose the category that best matches your service</span>
+      {% if form.category.errors %}
+        <div style="color: var(--danger); font-size: 0.875rem; margin-top: 0.25rem;">
+          {{ form.category.errors.0 }}
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Title Field -->
+    <div style="margin-bottom: 1.5rem;">
+      <label for="id_title" style="display: block; margin-bottom: 0.5rem; font-weight: 500;">
+        🏷️ Service Title <span style="color: var(--danger);">*</span>
+      </label>
+      {{ form.title }}
+      <span class="help-text">Use a clear, descriptive title that matches your selected category</span>
+      {% if form.title.errors %}
+        <div class="title-warning">
+          <span>⚠️</span>
+          <div>
+            <strong>Title might not match category</strong>
+            {{ form.title.errors.0 }}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Description Field -->
+    <div style="margin-bottom: 1.5rem;">
+      <label for="id_description" style="display: block; margin-bottom: 0.5rem; font-weight: 500;">
+        📄 Description <span style="color: var(--danger);">*</span>
+      </label>
+      {{ form.description }}
+      <span class="help-text">Describe what makes your service special (min 20 characters)</span>
+      {% if form.description.errors %}
+        <div style="color: var(--danger); font-size: 0.875rem; margin-top: 0.25rem;">
+          {{ form.description.errors.0 }}
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Price Field -->
+    <div style="margin-bottom: 1.5rem;">
+      <label for="id_price" style="display: block; margin-bottom: 0.5rem; font-weight: 500;">
+        💰 Price ($) <span style="color: var(--danger);">*</span>
+      </label>
+      {{ form.price }}
+      <span class="help-text">Set a competitive price for your service</span>
+      {% if form.price.errors %}
+        <div style="color: var(--danger); font-size: 0.875rem; margin-top: 0.25rem;">
+          {{ form.price.errors.0 }}
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Image Field -->
+    <div style="margin-bottom: 2rem;">
+      <label for="id_image" style="display: block; margin-bottom: 0.5rem; font-weight: 500;">
+        🖼️ Service Image
+      </label>
+      {{ form.image }}
+      <span class="help-text">Upload a professional photo of your service in action (optional but recommended)</span>
+      {% if form.image.errors %}
+        <div style="color: var(--danger); font-size: 0.875rem; margin-top: 0.25rem;">
+          {{ form.image.errors.0 }}
+        </div>
+      {% endif %}
+    </div>
+
+    <button type="submit" class="btn" style="width: 100%; padding: 0.75rem;">✓ Add Service</button>
+  </form>
+
+  <div style="margin-top: 2rem; text-align: center; color: var(--text-muted); font-size: 0.9rem;">
+    <a href="{% url 'services:my_services' %}" style="color: var(--accent);">View My Services</a> | 
+    <a href="{% url 'users:dashboard' %}" style="color: var(--accent);">Back to Dashboard</a>
+  </div>
+</div>
+
+<script>
+  // Category examples mapping
+  const categoryExamples = {
+    'plumbing': ['Pipe repair', 'Water leak fix', 'Tap installation', 'Drain cleaning', 'Toilet repair'],
+    'electrician': ['Wiring installation', 'Light fixture repair', 'Circuit breaker fix', 'Socket installation', 'Electrical testing'],
+    'cleaning': ['House cleaning', 'Deep cleaning', 'Laundry service', 'Carpet cleaning', 'Window washing'],
+    'carpentry': ['Door installation', 'Shelf building', 'Furniture repair', 'Cabinet building', 'Wood work'],
+    'painting': ['Interior painting', 'Exterior painting', 'Wall texture', 'Color consultation', 'Paint restoration'],
+    'garden': ['Garden design', 'Lawn maintenance', 'Tree pruning', 'Plant care', 'Landscaping'],
+    'hvac': ['AC repair', 'Heating service', 'Temperature control', 'Furnace maintenance', 'Ventilation'],
+    'pest': ['Pest inspection', 'Termite control', 'Insect treatment', 'Rodent control', 'Prevention service'],
+    'appliance': ['Appliance repair', 'Refrigerator service', 'Oven repair', 'Washer service', 'Dishwasher repair'],
+    'locksmith': ['Lock installation', 'Key cutting', 'Door opening', 'Security upgrade', 'Lock repair'],
+  };
+
+  // Category descriptions
+  const categoryDescriptions = {
+    'plumbing': 'Water systems, pipes, drainage, and related repairs',
+    'electrician': 'Electrical installations, repairs, and safety services',
+    'cleaning': 'Home and commercial cleaning services',
+    'carpentry': 'Woodwork, building, and furniture services',
+    'painting': 'Interior and exterior painting services',
+    'garden': 'Landscaping, gardening, and yard services',
+    'hvac': 'Heating, cooling, and ventilation systems',
+    'pest': 'Pest control and removal services',
+    'appliance': 'Home appliance repair and maintenance',
+    'locksmith': 'Lock and security services',
+  };
+
+  const categorySelect = document.getElementById('id_category');
+  const categoryGuide = document.getElementById('categoryGuide');
+  const guideCategoryName = document.getElementById('guideCategoryName');
+  const guideCategoryDesc = document.getElementById('guideCategoryDesc');
+  const guideExamples = document.getElementById('guideExamples');
+  const exampleList = document.getElementById('exampleList');
+
+  // Show/update category guide when category changes
+  categorySelect.addEventListener('change', function() {
+    const selectedOption = this.options[this.selectedIndex];
+    const categoryName = selectedOption.text.toLowerCase();
+    const categoryId = this.value;
+
+    if (categoryId && categoryExamples[categoryName]) {
+      guideCategoryName.textContent = `📂 ${selectedOption.text}`;
+      guideCategoryDesc.textContent = categoryDescriptions[categoryName] || 'Select services that match this category';
+      
+      // Show examples
+      exampleList.innerHTML = categoryExamples[categoryName]
+        .map(example => `<div class="service-example">${example}</div>`)
+        .join('');
+      guideExamples.style.display = 'block';
+      
+      categoryGuide.classList.add('active');
+    } else if (!categoryId) {
+      categoryGuide.classList.remove('active');
+    }
+  });
+
+  // Trigger on page load if category already selected
+  if (categorySelect.value) {
+    categorySelect.dispatchEvent(new Event('change'));
+  }
+
+  // Real-time validation warning
+  const titleInput = document.getElementById('id_title');
+  titleInput.addEventListener('blur', function() {
+    const title = this.value.trim();
+    const categoryName = categorySelect.options[categorySelect.selectedIndex].text.toLowerCase();
+    
+    if (title && categoryExamples[categoryName]) {
+      const examples = categoryExamples[categoryName].join(' ').toLowerCase();
+      if (!examples.includes(title.toLowerCase())) {
+        // Title might not match - this is just informational
+        // The form validation will handle the actual error
+      }
+    }
+  });
+</script>
+{% endblock %}

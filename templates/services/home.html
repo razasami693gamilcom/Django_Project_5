@@ -1,0 +1,394 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Home Services{% endblock %}
+
+{% block content %}
+<style>
+  .hero {
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    color: white;
+    padding: 3rem 2rem;
+    border-radius: 1rem;
+    margin-bottom: 3rem;
+    text-align: center;
+  }
+
+  .hero h1 {
+    margin: 0;
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .hero p {
+    margin: 0;
+    font-size: 1.1rem;
+    opacity: 0.95;
+  }
+
+  .search-bar {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .search-bar input {
+    flex: 1;
+    padding: 0.75rem;
+    border: none;
+    border-radius: 0.5rem;
+  }
+
+  .search-bar button {
+    padding: 0.75rem 1.5rem;
+    background: white;
+    color: #4f46e5;
+    font-weight: 700;
+  }
+
+  .search-bar button:hover {
+    background: #f0f0f0;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .stat-card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 0.75rem;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(31, 39, 51, 0.08);
+  }
+
+  .stat-card h3 {
+    margin: 0;
+    font-size: 2rem;
+    color: var(--accent);
+  }
+
+  .stat-card p {
+    margin: 0.5rem 0 0 0;
+    color: var(--muted);
+  }
+
+  .section-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    color: var(--text);
+  }
+
+  .service-card {
+    border-radius: 0.75rem;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: white;
+    transition: all 120ms ease;
+  }
+
+  .service-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 48px rgba(31, 39, 51, 0.12);
+  }
+
+  .service-image {
+    width: 100%;
+    height: 200px;
+    background: linear-gradient(135deg, #e0e7ff 0%, #fdd6ff 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+  }
+
+  .service-info {
+    padding: 1.5rem;
+  }
+
+  .service-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin: 0 0 0.5rem 0;
+  }
+
+  .service-provider {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .provider-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 120ms ease;
+  }
+
+  .provider-link:hover {
+    color: #4338ca;
+  }
+
+  .provider-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.8rem;
+    padding: 0.3rem 0.6rem;
+    background: rgba(5, 150, 105, 0.1);
+    color: var(--success);
+    border-radius: 0.3rem;
+    margin-left: 0.5rem;
+  }
+
+  .service-rating {
+    color: #fbbf24;
+    margin-bottom: 1rem;
+  }
+
+  .service-price {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+
+  .view-btn {
+    width: 100%;
+    padding: 0.75rem;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 120ms ease;
+  }
+
+  .view-btn:hover {
+    background: #4338ca;
+  }
+
+  .category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem;
+  }
+
+  .category-card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 0.75rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 120ms ease;
+    border: 2px solid transparent;
+  }
+
+  .category-card:hover {
+    border-color: var(--accent);
+    background: rgba(79, 70, 229, 0.05);
+    transform: translateY(-2px);
+  }
+
+  .category-icon {
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .category-name {
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .category-count {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 0.3rem;
+  }
+</style>
+
+<!-- Hero Section -->
+<div class="hero">
+  <h1>Find Professional Services Near You</h1>
+  <p>Connect with trusted service providers for all your needs</p>
+  <form class="search-bar" method="get" action="{% url 'services:service_list' %}">
+    <input type="text" name="q" placeholder="Search services..." />
+    <button type="submit">Search</button>
+  </form>
+</div>
+
+<!-- Statistics -->
+<div class="stats">
+  <div class="stat-card">
+    <h3>{{ total_services }}</h3>
+    <p>Active Services</p>
+  </div>
+  <div class="stat-card">
+    <h3>{{ total_categories }}</h3>
+    <p>Categories</p>
+  </div>
+  <div class="stat-card">
+    <h3>4.8★</h3>
+    <p>Average Rating</p>
+  </div>
+  <div class="stat-card">
+    <h3>1000+</h3>
+    <p>Happy Customers</p>
+  </div>
+</div>
+
+<!-- Why Choose Us -->
+<div class="grid grid-4" style="margin-bottom: 3rem;">
+  <div class="card" style="text-align: center;">
+    <i class="fas fa-user-shield" style="font-size:2rem; color: var(--accent); margin-bottom: 0.5rem;"></i>
+    <h3 style="margin: 0.4rem 0;">Verified Providers</h3>
+    <p style="margin: 0; color: var(--muted);">We only showcase trusted professionals with documents and reviews.</p>
+  </div>
+  <div class="card" style="text-align: center;">
+    <i class="fas fa-bolt" style="font-size:2rem; color: var(--accent); margin-bottom: 0.5rem;"></i>
+    <h3 style="margin: 0.4rem 0;">Fast Booking</h3>
+    <p style="margin: 0; color: var(--muted);">Book quickly using easy search and instant service requests.</p>
+  </div>
+  <div class="card" style="text-align: center;">
+    <i class="fas fa-star" style="font-size:2rem; color: var(--accent); margin-bottom: 0.5rem;"></i>
+    <h3 style="margin: 0.4rem 0;">Top Ratings</h3>
+    <p style="margin: 0; color: var(--muted);">Ratings from real customers help you choose the best provider.</p>
+  </div>
+  <div class="card" style="text-align: center;">
+    <i class="fas fa-handshake" style="font-size:2rem; color: var(--accent); margin-bottom: 0.5rem;"></i>
+    <h3 style="margin: 0.4rem 0;">Satisfaction Guarantee</h3>
+    <p style="margin: 0; color: var(--muted);">We support booking disputes to protect your experience.</p>
+  </div>
+</div>
+
+<!-- How It Works -->
+<div class="card" style="margin-bottom: 3rem;">
+  <h2 class="section-title">How It Works</h2>
+  <div class="grid grid-4" style="text-align: center; gap: 1rem;">
+    <div style="padding: 1.5rem; border: 1px solid var(--border); border-radius: 0.75rem;">
+      <i class="fas fa-search" style="font-size:1.4rem; color: var(--accent); margin-bottom: 0.5rem;"></i>
+      <h4 style="margin: 0.5rem 0;">1. Search</h4>
+      <p style="color: var(--muted);">Look for the service category and provider skill set you need.</p>
+    </div>
+    <div style="padding: 1.5rem; border: 1px solid var(--border); border-radius: 0.75rem;">
+      <i class="fas fa-user-check" style="font-size:1.4rem; color: var(--accent); margin-bottom: 0.5rem;"></i>
+      <h4 style="margin: 0.5rem 0;">2. Choose</h4>
+      <p style="color: var(--muted);">Pick a verified expert with the right ratings and location.</p>
+    </div>
+    <div style="padding: 1.5rem; border: 1px solid var(--border); border-radius: 0.75rem;">
+      <i class="fas fa-calendar-check" style="font-size:1.4rem; color: var(--accent); margin-bottom: 0.5rem;"></i>
+      <h4 style="margin: 0.5rem 0;">3. Book</h4>
+      <p style="color: var(--muted);">Schedule time, confirm details, and pay securely.</p>
+    </div>
+    <div style="padding: 1.5rem; border: 1px solid var(--border); border-radius: 0.75rem;">
+      <i class="fas fa-thumbs-up" style="font-size:1.4rem; color: var(--accent); margin-bottom: 0.5rem;"></i>
+      <h4 style="margin: 0.5rem 0;">4. Review</h4>
+      <p style="color: var(--muted);">Rate the provider to help others make better choices.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Service Categories -->
+<h2 class="section-title">Browse Categories</h2>
+<div class="category-grid" style="margin-bottom: 3rem;">
+  {% for category in categories %}
+  <a href="{% url 'services:category_detail' category.id %}" style="text-decoration: none; color: inherit;">
+    <div class="category-card">
+      <div class="category-icon">
+        <i class="fas {{ category.icon }}"></i>
+      </div>
+      <div class="category-name">{{ category.name }}</div>
+      <div class="category-count">
+        {{ category.services.count }} service{% if category.services.count != 1 %}s{% endif %}
+      </div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+
+<!-- Featured Services -->
+<h2 class="section-title">Featured Services</h2>
+<div class="grid grid-4" style="margin-bottom: 3rem;">
+  {% for service in featured_services %}
+  <div class="service-card">
+    <div class="service-image">
+      {% if service.image %}
+        <img src="{{ service.image.url }}" style="width: 100%; height: 100%; object-fit: cover;" />
+      {% else %}
+        <i class="fas fa-tools"></i>
+      {% endif %}
+    </div>
+    <div class="service-info">
+      <h3 class="service-title">{{ service.title }}</h3>
+      <div class="service-provider">
+        <a href="{% url 'services:provider_profile' service.provider.id %}" class="provider-link">
+          <i class="fas fa-user-circle"></i> {{ service.provider.name }}
+        </a>
+        {% if service.provider.certificate_upload %}
+          <span class="provider-badge">
+            <i class="fas fa-check-circle"></i> Verified
+          </span>
+        {% endif %}
+      </div>
+      <div class="service-rating">
+        <i class="fas fa-star"></i> {{ service.rating|default:"0" }} ({{ service.reviews_count }} reviews)
+      </div>
+      <div class="service-price">${{ service.price }}</div>
+      <a href="{% url 'services:service_detail' service.id %}" style="text-decoration: none;">
+        <button class="view-btn">View Details</button>
+      </a>
+    </div>
+  </div>
+  {% empty %}
+  <p style="grid-column: 1 / -1; text-align: center; color: var(--muted);">No featured services available yet.</p>
+  {% endfor %}
+</div>
+
+<!-- Recent Services -->
+<h2 class="section-title">Recent Services</h2>
+<div class="grid grid-4">
+  {% for service in recent_services %}
+  <div class="service-card">
+    <div class="service-image">
+      {% if service.image %}
+        <img src="{{ service.image.url }}" style="width: 100%; height: 100%; object-fit: cover;" />
+      {% else %}
+        <i class="fas fa-tools"></i>
+      {% endif %}
+    </div>
+    <div class="service-info">
+      <h3 class="service-title">{{ service.title }}</h3>
+      <div class="service-provider">
+        <a href="{% url 'services:provider_profile' service.provider.id %}" class="provider-link">
+          <i class="fas fa-user-circle"></i> {{ service.provider.name }}
+        </a>
+        {% if service.provider.certificate_upload %}
+          <span class="provider-badge">
+            <i class="fas fa-check-circle"></i> Verified
+          </span>
+        {% endif %}
+      </div>
+      <div class="service-rating">
+        <i class="fas fa-star"></i> {{ service.rating|default:"0" }} ({{ service.reviews_count }} reviews)
+      </div>
+      <div class="service-price">${{ service.price }}</div>
+      <a href="{% url 'services:service_detail' service.id %}" style="text-decoration: none;">
+        <button class="view-btn">View Details</button>
+      </a>
+    </div>
+  </div>
+  {% empty %}
+  <p style="grid-column: 1 / -1; text-align: center; color: var(--muted);">No services available yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,302 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ provider.name }} - Professional Service Provider{% endblock %}
+
+{% block content %}
+<div style="max-width: 1200px; margin: 0 auto;">
+  <!-- Provider Header Section -->
+  <div class="card" style="background: linear-gradient(135deg, var(--accent) 0%, #4338ca 100%); color: #fff; padding: 3rem; margin-bottom: 2rem; border-radius: 1rem;">
+    <div style="display: grid; grid-template-columns: auto 1fr auto; gap: 2rem; align-items: start;">
+      <!-- Provider Avatar -->
+      <div>
+        {% if provider.profile_image %}
+          <img src="{{ provider.profile_image.url }}" alt="{{ provider.name }}" style="width: 150px; height: 150px; border-radius: 50%; object-fit: cover; border: 5px solid rgba(255, 255, 255, 0.3);">
+        {% else %}
+          <div style="width: 150px; height: 150px; border-radius: 50%; background: rgba(255, 255, 255, 0.2); display: flex; align-items: center; justify-content: center; font-size: 3rem;">
+            <i class="fas fa-user"></i>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Provider Info -->
+      <div>
+        <h1 style="margin: 0 0 0.5rem 0; color: #fff;">{{ provider.name }}</h1>
+        <p style="margin: 0 0 1.5rem 0; font-size: 1.1rem; opacity: 0.95;">Professional Service Provider</p>
+        
+        <div style="display: flex; gap: 2rem; flex-wrap: wrap; margin-bottom: 1rem;">
+          <div>
+            <p style="margin: 0; font-size: 0.9rem; opacity: 0.8;">Location</p>
+            <p style="margin: 0.25rem 0 0 0; font-size: 1.1rem; font-weight: 600;">
+              <i class="fas fa-map-marker-alt"></i> {{ provider.location|default:"Available" }}
+            </p>
+          </div>
+          <div>
+            <p style="margin: 0; font-size: 0.9rem; opacity: 0.8;">Availability</p>
+            <p style="margin: 0.25rem 0 0 0; font-size: 1.1rem; font-weight: 600;">
+              <i class="fas fa-calendar"></i> {{ provider.availability|default:"Contact for details" }}
+            </p>
+          </div>
+          <div>
+            <p style="margin: 0; font-size: 0.9rem; opacity: 0.8;">Member Since</p>
+            <p style="margin: 0.25rem 0 0 0; font-size: 1.1rem; font-weight: 600;">
+              {{ provider.created_at|date:"M Y" }}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rating & Stats Card -->
+      <div style="background: rgba(255, 255, 255, 0.15); padding: 1.5rem; border-radius: 0.75rem; text-align: center; min-width: 160px;">
+        <div style="font-size: 2.5rem; font-weight: 700; margin-bottom: 0.25rem;">
+          {% if avg_rating > 0 %}
+            {{ avg_rating|floatformat:1 }} <i class="fas fa-star" style="font-size: 1.8rem;"></i>
+          {% else %}
+            <i class="fas fa-star" style="opacity: 0.5;"></i>
+          {% endif %}
+        </div>
+        <p style="margin: 0; font-size: 0.9rem; opacity: 0.9;">Rating</p>
+        <p style="margin: 0.5rem 0 0 0; font-size: 0.85rem; opacity: 0.8;">{{ completed_bookings }} completed</p>
+      </div>
+    </div>
+
+    <!-- Contact Section -->
+    <div style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid rgba(255, 255, 255, 0.2); display: flex; gap: 1rem; flex-wrap: wrap;">
+      <a href="mailto:{{ provider.email }}" style="background: rgba(255, 255, 255, 0.2); padding: 0.6rem 1.2rem; border-radius: 0.5rem; color: #fff; text-decoration: none; transition: all 120ms ease;">
+        <i class="fas fa-envelope"></i> {{ provider.email }}
+      </a>
+      <a href="tel:{{ provider.phone }}" style="background: rgba(255, 255, 255, 0.2); padding: 0.6rem 1.2rem; border-radius: 0.5rem; color: #fff; text-decoration: none; transition: all 120ms ease;">
+        <i class="fas fa-phone"></i> {{ provider.phone }}
+      </a>
+    </div>
+  </div>
+
+  <!-- Quick Stats -->
+  <div class="grid grid-3" style="margin-bottom: 2rem;">
+    <div class="card" style="padding: 1.5rem; text-align: center;">
+      <p style="font-size: 2rem; color: var(--accent); font-weight: 700; margin: 0;">{{ total_services }}</p>
+      <p style="color: var(--muted); margin: 0.5rem 0 0 0;">Active Services</p>
+    </div>
+    <div class="card" style="padding: 1.5rem; text-align: center;">
+      <p style="font-size: 2rem; color: var(--success); font-weight: 700; margin: 0;">{{ completed_bookings }}+</p>
+      <p style="color: var(--muted); margin: 0.5rem 0 0 0;">Happy Customers</p>
+    </div>
+    <div class="card" style="padding: 1.5rem; text-align: center;">
+      <p style="font-size: 2rem; color: #8b5cf6; font-weight: 700; margin: 0; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+        {% if provider.certificate_upload %}
+          <i class="fas fa-check-circle" style="color: var(--success);"></i>
+        {% endif %}
+        Verified
+      </p>
+      <p style="color: var(--muted); margin: 0.5rem 0 0 0;">Certified Professional</p>
+    </div>
+  </div>
+
+  <!-- Professional Details Section -->
+  <div class="grid grid-2" style="margin-bottom: 2rem;">
+    <!-- About & Experience -->
+    <div class="card">
+      <h2 style="margin-top: 0; color: var(--accent);"><i class="fas fa-briefcase"></i> Professional Background</h2>
+      
+      {% if provider.experience %}
+        <h3 style="margin-top: 1.5rem; margin-bottom: 0.5rem; color: var(--text);">Experience</h3>
+        <p style="margin: 0; color: var(--text); line-height: 1.6;">{{ provider.experience }}</p>
+      {% else %}
+        <p style="color: var(--muted); font-style: italic;">Experience information not provided yet.</p>
+      {% endif %}
+
+      {% if skills_list %}
+        <h3 style="margin-top: 1.5rem; margin-bottom: 0.75rem; color: var(--text);">Skills & Expertise</h3>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
+          {% for skill in skills_list %}
+            <span class="badge" style="background: rgba(79, 70, 229, 0.1); color: var(--accent); padding: 0.5rem 1rem;">{{ skill }}</span>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p style="color: var(--muted); font-style: italic; margin-top: 1.5rem;">Skills not specified yet.</p>
+      {% endif %}
+    </div>
+
+    <!-- Credentials -->
+    <div class="card">
+      <h2 style="margin-top: 0; color: var(--accent);"><i class="fas fa-shield-alt"></i> Credentials & Documents</h2>
+      
+      <div style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem;">
+        <!-- CNIC Status -->
+        <div style="padding: 1rem; border-radius: 0.75rem; background: {% if provider.cnic_upload %}rgba(5, 150, 105, 0.1){% else %}rgba(209, 213, 219, 0.3){% endif %}; border-left: 4px solid {% if provider.cnic_upload %}var(--success){% else %}#d1d5db{% endif %};">
+          <p style="margin: 0; font-weight: 600; color: {% if provider.cnic_upload %}var(--success){% else %}var(--muted){% endif %};">
+            {% if provider.cnic_upload %}
+              <i class="fas fa-check-circle"></i> CNIC/ID Verified
+            {% else %}
+              <i class="fas fa-file"></i> CNIC/ID
+            {% endif %}
+          </p>
+          <p style="margin: 0.25rem 0 0 0; font-size: 0.9rem; color: var(--muted);">
+            {% if provider.cnic_upload %}
+              ✓ Document verified and approved
+              <br>
+              <a href="{{ provider.cnic_upload.url }}" target="_blank" style="color: #2563eb;">View document</a>
+            {% else %}
+              Not yet submitted
+            {% endif %}
+          </p>
+        </div>
+
+        <!-- Certificate Status -->
+        <div style="padding: 1rem; border-radius: 0.75rem; background: {% if provider.certificate_upload %}rgba(5, 150, 105, 0.1){% else %}rgba(209, 213, 219, 0.3){% endif %}; border-left: 4px solid {% if provider.certificate_upload %}var(--success){% else %}#d1d5db{% endif %};">
+          <p style="margin: 0; font-weight: 600; color: {% if provider.certificate_upload %}var(--success){% else %}var(--muted){% endif %};">
+            {% if provider.certificate_upload %}
+              <i class="fas fa-award"></i> Professional Certificate
+            {% else %}
+              <i class="fas fa-file-alt"></i> Certificate
+            {% endif %}
+          </p>
+          <p style="margin: 0.25rem 0 0 0; font-size: 0.9rem; color: var(--muted);">
+            {% if provider.certificate_upload %}
+              ✓ Valid professional certification on file
+              <br>
+              <a href="{{ provider.certificate_upload.url }}" target="_blank" style="color: #2563eb;">View certificate</a>
+            {% else %}
+              Not yet uploaded
+            {% endif %}
+          </p>
+        </div>
+      </div>
+
+      <div style="margin-top: 1.5rem; padding: 1rem; background: rgba(79, 70, 229, 0.05); border-radius: 0.75rem;">
+        <p style="margin: 0; font-size: 0.9rem; color: var(--muted);">
+          <i class="fas fa-info-circle"></i> This provider has verified credentials and professional documentation.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Services Section -->
+  <div class="card">
+    <h2 style="margin-top: 0; color: var(--accent);"><i class="fas fa-briefcase"></i> Services Offered ({{ total_services }})</h2>
+    
+    {% if services %}
+      <div class="grid grid-3" style="margin-top: 1.5rem;">
+        {% for service in services %}
+          <div class="card" style="padding: 1.5rem; cursor: pointer; transition: all 120ms ease;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='translateY(0)'">
+            {% if service.image %}
+              <img src="{{ service.image.url }}" alt="{{ service.title }}" style="width: 100%; height: 200px; object-fit: cover; border-radius: 0.75rem; margin-bottom: 1rem;">
+            {% else %}
+              <div style="width: 100%; height: 200px; background: var(--bg); border-radius: 0.75rem; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; color: var(--muted);">
+                <i class="fas fa-image" style="font-size: 2.5rem;"></i>
+              </div>
+            {% endif %}
+            
+            <h3 style="margin: 0 0 0.5rem 0; font-size: 1.1rem;">{{ service.title }}</h3>
+            <p style="margin: 0 0 1rem 0; color: var(--muted); font-size: 0.9rem; line-height: 1.5;">{{ service.description|truncatewords:15 }}</p>
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 1rem; border-top: 1px solid var(--border);">
+              <div>
+                <p style="margin: 0; color: var(--accent); font-weight: 600; font-size: 1.2rem;">${{ service.price }}</p>
+                <p style="margin: 0.25rem 0 0 0; color: var(--muted); font-size: 0.85rem;">
+                  <i class="fas fa-star" style="color: #fbbf24;"></i> {{ service.rating|floatformat:1 }}
+                </p>
+              </div>
+              <a href="{% url 'services:service_detail' service.id %}" class="btn" style="padding: 0.6rem 1rem; font-size: 0.9rem; text-decoration: none; display: inline-block;">
+                View <i class="fas fa-arrow-right"></i>
+              </a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div style="padding: 3rem; text-align: center; color: var(--muted);">
+        <i class="fas fa-inbox" style="font-size: 3rem; opacity: 0.5; display: block; margin-bottom: 1rem;"></i>
+        <p>This provider hasn't listed any services yet.</p>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Reviews Section -->
+  {% if reviews %}
+    <div class="card" style="margin-top: 2rem;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem;">
+        <h2 style="margin: 0; color: var(--accent);"><i class="fas fa-comments"></i> Customer Reviews</h2>
+        <div style="text-align: right;">
+          <p style="margin: 0; font-size: 2rem; font-weight: 700; color: var(--accent);">{{ avg_rating|floatformat:1 }}</p>
+          <div style="font-size: 1.1rem; color: #fbbf24;">
+            {% for i in "x"|rjust:avg_rating|stringformat:"d" %}⭐{% endfor %}
+          </div>
+          <p style="margin: 0.25rem 0 0 0; color: var(--muted); font-size: 0.9rem;">{{ reviews|length }} reviews</p>
+        </div>
+      </div>
+
+      <!-- Rating Distribution Bars -->
+      {% if stats %}
+      <div style="margin-bottom: 2rem; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem;">
+        {% for star_rating, count in star_distribution %}
+          <div style="text-align: center;">
+            <p style="margin: 0 0 0.5rem 0; font-weight: 600; color: var(--text);">{{ star_rating }} <i class="fas fa-star" style="color: #fbbf24;"></i></p>
+            <div style="background: var(--bg); height: 8px; border-radius: 4px; overflow: hidden; margin-bottom: 0.5rem;">
+              <div style="background: linear-gradient(90deg, #fbbf24 0%, #f59e0b 100%); height: 100%; width: {% widthratio count stats.total_reviews 100 %}%; transition: width 300ms ease;"></div>
+            </div>
+            <p style="margin: 0; color: var(--muted); font-size: 0.85rem;">{{ count }}</p>
+          </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- Reviews List -->
+      <div style="border-top: 1px solid var(--border); padding-top: 1.5rem;">
+        {% for review in reviews|slice:":5" %}
+          <div style="padding: 1.5rem; border-bottom: 1px solid var(--border); display: flex; gap: 1rem;" {% if not forloop.last %}style="padding: 1.5rem; border-bottom: 1px solid var(--border); display: flex; gap: 1rem;"{% else %}style="padding: 1.5rem; display: flex; gap: 1rem;"{% endif %}>
+            <!-- Reviewer Avatar -->
+            <div>
+              {% if review.customer.profile_image %}
+                <img src="{{ review.customer.profile_image.url }}" alt="{{ review.customer.name }}" style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover;">
+              {% else %}
+                <div style="width: 50px; height: 50px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700;">
+                  {{ review.customer.name|first }}
+                </div>
+              {% endif %}
+            </div>
+
+            <!-- Review Content -->
+            <div style="flex: 1;">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+                <div>
+                  <p style="margin: 0; font-weight: 600; color: var(--text);">{{ review.customer.name }}</p>
+                  <p style="margin: 0.25rem 0 0 0; font-size: 0.85rem; color: var(--muted);">{{ review.created_at|date:"M d, Y" }}</p>
+                </div>
+                <div style="text-align: right;">
+                  <div style="font-size: 1rem; color: #fbbf24;">
+                    {% for i in "x"|rjust:review.rating|stringformat:"d" %}⭐{% endfor %}
+                  </div>
+                </div>
+              </div>
+              {% if review.comment %}
+                <p style="margin: 0.75rem 0 0 0; color: var(--text); line-height: 1.6;">{{ review.comment }}</p>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+
+        {% if reviews|length > 5 %}
+          <div style="text-align: center; padding: 1.5rem; color: var(--muted);">
+            <a href="{% url 'reviews:provider_reviews' provider.id %}" class="btn" style="display: inline-block;">View All {{ reviews|length }} Reviews</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  {% else %}
+    <div class="card" style="margin-top: 2rem; padding: 3rem; text-align: center;">
+      <i class="fas fa-star" style="font-size: 3rem; opacity: 0.3; display: block; margin-bottom: 1rem;"></i>
+      <h3 style="margin: 0 0 0.5rem 0; color: var(--muted);">No reviews yet</h3>
+      <p style="margin: 0; color: var(--muted);">Be the first to review this provider's services.</p>
+    </div>
+  {% endif %}
+
+  <!-- Call to Action -->
+  {% if services %}
+    <div class="card" style="background: linear-gradient(135deg, rgba(79, 70, 229, 0.1) 0%, rgba(67, 56, 202, 0.05) 100%); text-align: center; padding: 2rem; margin-top: 2rem; border: 2px solid rgba(79, 70, 229, 0.2);">
+      <h2 style="margin-top: 0; color: var(--accent);">Interested in booking a service?</h2>
+      <p style="color: var(--muted); margin: 0.5rem 0 1.5rem 0;">Browse the services above and select the one that fits your needs.</p>
+      <a href="{% url 'services:service_list' %}" class="btn" style="display: inline-block;"><i class="fas fa-search"></i> Browse All Services</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

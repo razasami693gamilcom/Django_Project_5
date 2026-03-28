@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+
+{% block title %}Provider Dashboard — Home Services{% endblock %}
+
+{% block content %}
+<div style="max-width: 1200px; margin: 0 auto;">
+  <h1 style="margin-bottom: 0.5rem;">Provider Dashboard</h1>
+  <p style="color: var(--muted); margin-bottom: 2rem;">Welcome back, {{ request.user.name }}. Manage your services and bookings.</p>
+
+  <div style="margin-bottom: 1rem;">
+    <a href="{% url 'users:provider_profile' %}" class="btn" style="display: inline-block; background: #2563eb; color: white; padding: 0.75rem 1rem; border-radius: 8px; font-weight: 600;">Complete Profile & Documents</a>
+    <p style="margin-top: 0.5rem; color: var(--muted);">Make sure your Experience, Skills, Location, Availability, CNIC and Certificate are set for higher ranking.</p>
+  </div>
+
+  <!-- Quick Stats -->
+  <div class="grid grid-4" style="margin-bottom: 2rem;">
+    <div class="card" style="padding: 1.5rem; text-align: center;">
+      <p style="font-size: 2rem; color: var(--accent); font-weight: 700; margin: 0;">{{ total_services }}</p>
+      <p style="color: var(--muted); margin: 0.5rem 0 0 0;">Total Services</p>
+    </div>
+    <div class="card" style="padding: 1.5rem; text-align: center;">
+      <p style="font-size: 2rem; color: var(--success); font-weight: 700; margin: 0;">{{ active_services }}</p>
+      <p style="color: var(--muted); margin: 0.5rem 0 0 0;">Active Services</p>
+    </div>
+    <div class="card" style="padding: 1.5rem; text-align: center;">
+      <p style="font-size: 2rem; color: #f59e0b; font-weight: 700; margin: 0;">{{ pending_bookings }}</p>
+      <p style="color: var(--muted); margin: 0.5rem 0 0 0;">Pending Bookings</p>
+    </div>
+    <div class="card" style="padding: 1.5rem; text-align: center;">
+      <p style="font-size: 2rem; color: #fbbf24; font-weight: 700; margin: 0;">{{ request.user.rating|floatformat:1 }}</p>
+      <div style="font-size: 1.2rem; color: #fbbf24; margin: 0.5rem 0;">
+        {% for i in "x"|rjust:request.user.rating|stringformat:"d" %}⭐{% endfor %}
+      </div>
+      <p style="color: var(--muted); margin: 0.5rem 0 0 0;">
+        {% if total_reviews > 0 %}
+          Rating ({{ total_reviews }} reviews)
+        {% else %}
+          Rating
+        {% endif %}
+      </p>
+    </div>
+  </div>
+
+  <!-- Profile and Services Management -->
+  <div class="grid grid-2" style="margin-bottom: 2rem;">
+    <div class="card">
+      <h2 style="margin-top: 0;">Your Profile</h2>
+      {% if request.user.profile_image %}
+        <img src="{{ request.user.profile_image.url }}" alt="Profile" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; margin-bottom: 1rem; border: 3px solid var(--accent);">
+      {% else %}
+        <div style="width: 100px; height: 100px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 2rem; margin-bottom: 1rem;">
+          <i class="fas fa-briefcase"></i>
+        </div>
+      {% endif %}
+      <p><strong>Email:</strong> {{ request.user.email }}</p>
+      <p><strong>Phone:</strong> {{ request.user.phone }}</p>
+      <p><strong>Location:</strong> {{ request.user.location|default:"Not set" }}</p>
+      <p><strong>Availability:</strong> {{ request.user.availability|default:"Not set" }}</p>
+      <p><strong>Experience:</strong> {% if request.user.experience %}{{ request.user.experience|linebreaksbr }}{% else %}<span style="color: var(--muted);">Not provided</span>{% endif %}</p>
+      <p><strong>Skills:</strong>
+        {% if request.user.skills %}
+          {% for skill in request.user.skills.split(',') %}
+            {% if skill.strip %}
+              <span class="badge" style="background: rgba(79, 70, 229, 0.1); color: var(--accent); margin-right: 0.4rem; padding: 0.2rem 0.5rem; border-radius: 0.25rem;">{{ skill.strip }}</span>
+            {% endif %}
+          {% endfor %}
+        {% else %}
+          <span style="color: var(--muted);">Not specified</span>
+        {% endif %}
+      </p>
+      <p><strong>CNIC:</strong>
+        {% if request.user.cnic_upload %}
+          <a href="{{ request.user.cnic_upload.url }}" target="_blank" style="color: #2563eb;">View uploaded document</a>
+        {% else %}
+          <span style="color: var(--muted);">Not uploaded</span>
+        {% endif %}
+      </p>
+      <p><strong>Certificate:</strong>
+        {% if request.user.certificate_upload %}
+          <a href="{{ request.user.certificate_upload.url }}" target="_blank" style="color: #2563eb;">View uploaded certificate</a>
+        {% else %}
+          <span style="color: var(--muted);">Not uploaded</span>
+        {% endif %}
+      </p>
+      <a href="{% url 'users:provider_profile' %}" class="btn" style="display: inline-block; margin-top: 1rem;"><i class="fas fa-edit"></i> Update Profile</a>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top: 0;">Services Management</h2>
+      <p style="color: var(--muted); margin-bottom: 1.5rem;">Create and manage your service offerings</p>
+      <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+        <a href="{% url 'services:add_service' %}" class="btn" style="text-align: center; background: var(--success);"><i class="fas fa-plus"></i> Add New Service</a>
+        <a href="{% url 'services:my_services' %}" class="btn" style="text-align: center;"><i class="fas fa-list"></i> My Services</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Completion Status -->
+  {% if not profile_complete %}
+    <div class="card" style="border-left: 6px solid #f59e0b; background: #fffbeb; margin-bottom: 2rem;">
+      <h2 style="margin-top: 0; color: #92400e;"><i class="fas fa-exclamation-triangle"></i> Complete Your Profile</h2>
+      <p style="margin: 0.5rem 0; color: #b45309;">To unlock higher visibility and booking requests, please complete these fields:</p>
+      <ul style="margin: 1rem 0 0 0; padding-left: 2rem; color: #b45309;">
+        {% for field in missing_profile_fields %}
+          <li>{{ field|capfirst }}</li>
+        {% endfor %}
+      </ul>
+      <a href="{% url 'users:provider_profile' %}" class="btn" style="display: inline-block; margin-top: 1rem; background: #f59e0b;"><i class="fas fa-check"></i> Complete Profile</a>
+    </div>
+  {% else %}
+    <div class="card" style="border-left: 6px solid var(--success); background: #f0fdf4; margin-bottom: 2rem;">
+      <p style="margin: 0; color: var(--success);"><i class="fas fa-check-circle"></i> <strong>Great!</strong> Your profile is complete and visible to customers.</p>
+    </div>
+  {% endif %}
+
+  <!-- Recent Bookings -->
+  <div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+      <h2 style="margin: 0;">Recent Booking Requests</h2>
+      <a href="{% url 'bookings:booking_list' %}" class="btn" style="font-size: 0.9rem;"><i class="fas fa-list"></i> View All</a>
+    </div>
+    {% if recent_bookings %}
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse;">
+          <thead style="background: var(--bg); border-bottom: 2px solid var(--border);">
+            <tr>
+              <th style="padding: 1rem; text-align: left; font-weight: 600;">Service</th>
+              <th style="padding: 1rem; text-align: left; font-weight: 600;">Customer</th>
+              <th style="padding: 1rem; text-align: left; font-weight: 600;">Date & Time</th>
+              <th style="padding: 1rem; text-align: left; font-weight: 600;">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for booking in recent_bookings %}
+              <tr style="border-bottom: 1px solid var(--border);">
+                <td style="padding: 1rem;"><strong>{{ booking.service.title }}</strong></td>
+                <td style="padding: 1rem;">{{ booking.customer.name }}</td>
+                <td style="padding: 1rem;">{{ booking.date|date:"M d, Y" }} at {{ booking.time|time:"g:i A" }}</td>
+                <td style="padding: 1rem;">
+                  <span class="badge" style="background: 
+                    {% if booking.status == 'pending' %}rgba(251, 146, 60, 0.2); color: #ea580c;
+                    {% elif booking.status == 'accepted' %}rgba(34, 197, 94, 0.2); color: var(--success);
+                    {% elif booking.status == 'in_progress' %}rgba(139, 92, 246, 0.2); color: #8b5cf6;
+                    {% elif booking.status == 'completed' %}rgba(79, 70, 229, 0.1); color: var(--accent);
+                    {% elif booking.status == 'cancelled' %}rgba(217, 45, 32, 0.2); color: var(--danger);
+                    {% else %}rgba(100, 116, 139, 0.2); color: var(--muted);
+                    {% endif %}">
+                    {{ booking.get_status_display }}
+                  </span>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="4" style="padding: 2rem; text-align: center; color: var(--muted);">No recent bookings. Your profile and services will attract customers soon!</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p style="text-align: center; color: var(--muted); padding: 2rem;">No bookings yet. <a href="{% url 'services:add_service' %}">Add services to start receiving bookings</a></p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+    {% if request.user.services.all %}
+      <div style="display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+        {% for service in request.user.services.all|slice:":4" %}
+        <div class="card" style="padding: 1rem;">
+          {% if service.image %}
+            <img src="{{ service.image.url }}" alt="{{ service.title }}" style="width: 100%; height: 150px; object-fit: cover; border-radius: 8px;">
+          {% else %}
+            <div style="width: 100%; height: 150px; background: var(--muted); display: flex; align-items: center; justify-content: center; border-radius: 8px;">
+              <i class="fas fa-image" style="font-size: 3rem; color: var(--border);"></i>
+            </div>
+          {% endif %}
+          <h3>{{ service.title }}</h3>
+          <p>{{ service.description|truncatechars:100 }}</p>
+          <p><strong>Price:</strong> ${{ service.price }}</p>
+          <p><strong>Status:</strong> {{ service.get_status_display }}</p>
+          <a href="{% url 'services:service_detail' service.id %}" class="btn">View</a>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p>You haven't added any services yet. <a href="{% url 'services:add_service' %}">Add your first service</a>.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

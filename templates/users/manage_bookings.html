@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Bookings — Admin{% endblock %}
+
+{% block content %}
+<div style="max-width: 1200px; margin: 0 auto;">
+  <h1>Manage Bookings</h1>
+  <p style="color: var(--muted);">Monitor and update booking status across the platform.</p>
+
+  <div style="margin: 1.5rem 0;">
+    <a href="{% url 'users:dashboard' %}" class="btn secondary"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+  </div>
+
+  {% if bookings %}
+  <div class="card" style="overflow-x:auto;">
+    <table style="width:100%; border-collapse: collapse;">
+      <thead>
+      <tr>
+        <th>#</th>
+        <th>Service</th>
+        <th>Customer</th>
+        <th>Provider</th>
+        <th>Date</th>
+        <th>Time</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+      </thead>
+      <tbody>
+      {% for booking in bookings %}
+        <tr style="border-top:1px solid var(--border);">
+          <td>{{ forloop.counter }}</td>
+          <td>{{ booking.service.title }}</td>
+          <td>{{ booking.customer.name }}</td>
+          <td>{{ booking.provider.name }}</td>
+          <td>{{ booking.date|default:'N/A' }}</td>
+          <td>{{ booking.time|default:'N/A' }}</td>
+          <td><span class="badge">{{ booking.status|title }}</span></td>
+          <td style="display:flex; gap:.35rem; flex-wrap:wrap;">
+            <form action="{% url 'users:update_booking_status' booking.id %}" method="post">
+              {% csrf_token %}
+              <select name="new_status" style="padding:.4rem; border-radius:.4rem; border:1px solid var(--border);">
+                {% for key,label in booking.STATUS_CHOICES %}
+                  <option value="{{ key }}" {% if booking.status == key %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="btn" style="margin-left:.35rem;">Update</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p>No bookings found.</p>
+  {% endif %}
+</div>
+{% endblock %}

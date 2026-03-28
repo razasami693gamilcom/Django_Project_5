@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign Up — Home Services{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 520px; margin: 0 auto;">
+  <h1 style="margin-top: 0;">Create an account</h1>
+  <p style="color: var(--muted);">Quickly create your account and start managing your services.</p>
+
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+
+    {% for field in form %}
+    <div class="form-field">
+      {{ field.label_tag }}
+      {{ field }}
+      {% for error in field.errors %}
+      <div class="alert error">{{ error }}</div>
+      {% endfor %}
+    </div>
+    {% endfor %}
+
+    <button type="submit">Sign up</button>
+  </form>
+
+  <p style="margin-top: 1rem; color: var(--muted);">
+    Already have an account? <a href="{% url 'users:login' %}">Log in</a>.
+  </p>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const roleSelect = document.getElementById('id_role');
+    const providerFields = document.querySelectorAll('.provider-field');
+
+    function toggleProviderFields() {
+        const isProvider = roleSelect.value === 'provider';
+        providerFields.forEach(field => {
+            field.closest('.form-field').style.display = isProvider ? 'block' : 'none';
+        });
+    }
+
+    // Initial check
+    toggleProviderFields();
+
+    // Listen for changes
+    roleSelect.addEventListener('change', toggleProviderFields);
+});
+</script>
+{% endblock %}

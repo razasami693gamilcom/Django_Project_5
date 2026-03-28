@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}Login — Home Services{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 480px; margin: 0 auto;">
+  <h1 style="margin-top: 0;">Login</h1>
+  <p style="color: var(--muted);">Enter your email and password to continue.</p>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% if request.GET.next %}
+    <input type="hidden" name="next" value="{{ request.GET.next }}" />
+    {% endif %}
+    {{ form.non_field_errors }}
+
+    <div class="form-field">
+      {{ form.username.label_tag }}
+      {{ form.username }}
+      {% if form.username.errors %}
+      <div class="alert error">{{ form.username.errors }}</div>
+      {% endif %}
+    </div>
+
+    <div class="form-field">
+      {{ form.password.label_tag }}
+      {{ form.password }}
+      {% if form.password.errors %}
+      <div class="alert error">{{ form.password.errors }}</div>
+      {% endif %}
+    </div>
+
+    <button type="submit">Log in</button>
+  </form>
+
+  <p style="margin-top: 1rem; color: var(--muted);">
+    Don't have an account? <a href="{% url 'users:signup' %}">Sign up</a>.
+  </p>
+</div>
+{% endblock %}

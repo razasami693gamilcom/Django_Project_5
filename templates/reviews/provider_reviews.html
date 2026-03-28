@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ provider.name }} - Reviews and Ratings{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="max-w-4xl mx-auto">
+        <!-- Provider Header -->
+        <div class="bg-white rounded-lg shadow-md p-8 mb-8">
+            <div class="flex items-start justify-between mb-4">
+                <div class="flex items-center gap-6">
+                    {% if provider.profile_image %}
+                    <img src="{{ provider.profile_image.url }}" alt="{{ provider.name }}" class="w-24 h-24 rounded-full object-cover border-4 border-blue-600">
+                    {% else %}
+                    <div class="w-24 h-24 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-3xl">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    {% endif %}
+                    <div>
+                        <h1 class="text-3xl font-bold text-gray-900">{{ provider.name }}</h1>
+                        <p class="text-gray-600"><i class="fas fa-briefcase"></i> Service Provider</p>
+                        {% if provider.location %}
+                        <p class="text-gray-600"><i class="fas fa-map-marker-alt"></i> {{ provider.location }}</p>
+                        {% endif %}
+                        {% if provider.availability %}
+                        <p class="text-gray-600"><i class="fas fa-calendar"></i> {{ provider.availability }}</p>
+                        {% endif %}
+                        {% if provider.experience %}
+                        <p class="text-gray-600" style="margin-top:0.2rem;"><i class="fas fa-briefcase"></i> {{ provider.experience }}</p>
+                        {% endif %}
+                        {% if provider.skills %}
+                        <p class="text-gray-600" style="margin-top:0.2rem;"><i class="fas fa-tools"></i> Skills: {{ provider.skills }}</p>
+                        {% endif %}
+                        {% if provider.cnic_upload %}
+                        <p class="text-gray-600" style="margin-top:0.2rem;"><i class="fas fa-id-card"></i> <a href="{{ provider.cnic_upload.url }}" target="_blank" class="text-blue-600">CNIC document</a></p>
+                        {% endif %}
+                        {% if provider.certificate_upload %}
+                        <p class="text-gray-600" style="margin-top:0.2rem;"><i class="fas fa-award"></i> <a href="{{ provider.certificate_upload.url }}" target="_blank" class="text-blue-600">Certificate</a></p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rating Overview -->
+        <div class="bg-white rounded-lg shadow-md p-8 mb-8">
+            <h2 class="text-2xl font-bold text-gray-900 mb-6"><i class="fas fa-star text-yellow-400"></i> Rating & Reviews</h2>
+
+            {% if stats.total_reviews > 0 %}
+            <div class="grid md:grid-cols-2 gap-8 mb-8">
+                <!-- Average Rating -->
+                <div class="flex flex-col items-center justify-center">
+                    <div class="text-6xl font-bold text-yellow-400 mb-2">
+                        {{ stats.avg_rating }}
+                    </div>
+                    <div class="text-2xl text-yellow-400 mb-2">
+                        {% for i in "x"|rjust:stats.avg_rating|stringformat:"d" %}⭐{% endfor %}
+                    </div>
+                    <p class="text-gray-600">Based on {{ stats.total_reviews }} review{{ stats.total_reviews|pluralize }}</p>
+                </div>
+
+                <!-- Rating Breakdown -->
+                <div class="space-y-3">
+                    {% for rating, count, star in "543 "|split %}
+                    {% if rating == "5" %}
+                        <div class="flex items-center gap-3">
+                            <span class="text-yellow-400 w-20">⭐⭐⭐⭐⭐</span>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-yellow-400 h-2 rounded-full" style="width: {{ stats.five_star|add:0|mul:100|div:stats.total_reviews }}%"></div>
+                            </div>
+                            <span class="text-gray-600">{{ stats.five_star }}</span>
+                        </div>
+                    {% elif rating == "4" %}
+                        <div class="flex items-center gap-3">
+                            <span class="text-yellow-400 w-20">⭐⭐⭐⭐</span>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-yellow-400 h-2 rounded-full" style="width: {{ stats.four_star|add:0|mul:100|div:stats.total_reviews }}%"></div>
+                            </div>
+                            <span class="text-gray-600">{{ stats.four_star }}</span>
+                        </div>
+                    {% elif rating == "3" %}
+                        <div class="flex items-center gap-3">
+                            <span class="text-yellow-400 w-20">⭐⭐⭐</span>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-yellow-400 h-2 rounded-full" style="width: {{ stats.three_star|add:0|mul:100|div:stats.total_reviews }}%"></div>
+                            </div>
+                            <span class="text-gray-600">{{ stats.three_star }}</span>
+                        </div>
+                    {% endif %}
+                    {% endfor %}
+
+                    <div class="flex items-center gap-3">
+                        <span class="text-yellow-400 w-20">⭐⭐</span>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-yellow-400 h-2 rounded-full" style="width: {{ stats.two_star|add:0|mul:100|div:stats.total_reviews }}%"></div>
+                        </div>
+                        <span class="text-gray-600">{{ stats.two_star }}</span>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <span class="text-yellow-400 w-20">⭐</span>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-yellow-400 h-2 rounded-full" style="width: {{ stats.one_star|add:0|mul:100|div:stats.total_reviews }}%"></div>
+                        </div>
+                        <span class="text-gray-600">{{ stats.one_star }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reviews List -->
+            <div class="space-y-6">
+                <h3 class="text-xl font-semibold text-gray-900 mb-4">Customer Reviews</h3>
+                {% for review in reviews %}
+                <div class="border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow">
+                    <div class="flex justify-between items-start mb-3">
+                        <div>
+                            <h4 class="text-lg font-semibold text-gray-900">{{ review.customer.name }}</h4>
+                            <p class="text-sm text-gray-600">
+                                <i class="fas fa-shopping-bag"></i> Service: {{ review.booking.service.title }}
+                            </p>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-2xl text-yellow-400 mb-1">
+                                {% for i in "x"|rjust:review.rating %}⭐{% endfor %}
+                            </div>
+                            <p class="text-sm text-gray-600">{{ review.created_at|date:"M j, Y" }}</p>
+                        </div>
+                    </div>
+
+                    {% if review.comment %}
+                    <p class="text-gray-700 leading-relaxed">{{ review.comment }}</p>
+                    {% else %}
+                    <p class="text-gray-500 italic">No additional comment</p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+
+            {% else %}
+            <div class="text-center py-12">
+                <div class="text-gray-400 mb-4">
+                    <i class="fas fa-star text-6xl"></i>
+                </div>
+                <p class="text-gray-600 text-lg">No reviews yet</p>
+                <p class="text-gray-500">Be the first to review this service provider!</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="text-center">
+            <a href="javascript:history.back()" class="text-blue-600 hover:text-blue-800">
+                <i class="fas fa-arrow-left"></i> Go Back
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

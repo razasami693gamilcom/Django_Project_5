@@ -1,0 +1,363 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ category.name }} - Home Services{% endblock %}
+
+{% block content %}
+<style>
+  .breadcrumb {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .breadcrumb a {
+    color: var(--accent);
+  }
+
+  .category-header {
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    color: white;
+    padding: 2.5rem;
+    border-radius: 1rem;
+    margin-bottom: 2rem;
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+  }
+
+  .category-header-icon {
+    font-size: 4rem;
+  }
+
+  .category-header-info h1 {
+    margin: 0;
+    font-size: 2.3rem;
+  }
+
+  .category-header-info p {
+    margin: 0.5rem 0 0 0;
+    opacity: 0.95;
+  }
+
+  .filters-section {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 0.75rem;
+    margin-bottom: 2rem;
+    border: 1px solid var(--border);
+  }
+
+  .filters-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+  }
+
+  .filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .filter-group label {
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  .filter-group input,
+  .filter-group select {
+    padding: 0.65rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--border);
+    background: white;
+    font-size: 0.9rem;
+  }
+
+  .filter-group input:focus,
+  .filter-group select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+  }
+
+  .filter-btn {
+    align-self: flex-end;
+    padding: 0.65rem 1.5rem;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .filter-btn:hover {
+    background: #4338ca;
+  }
+
+  .services-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+  }
+
+  .services-count {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .service-card {
+    border-radius: 0.75rem;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: white;
+    transition: all 120ms ease;
+  }
+
+  .service-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 48px rgba(31, 39, 51, 0.12);
+  }
+
+  .service-image {
+    width: 100%;
+    height: 220px;
+    background: linear-gradient(135deg, #e0e7ff 0%, #fdd6ff 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+    overflow: hidden;
+  }
+
+  .service-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .service-info {
+    padding: 1.5rem;
+  }
+
+  .service-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin: 0 0 0.5rem 0;
+  }
+
+  .service-provider {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+  }
+
+  .provider-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 120ms ease;
+  }
+
+  .provider-link:hover {
+    color: #4338ca;
+  }
+
+  .provider-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.8rem;
+    padding: 0.3rem 0.6rem;
+    background: rgba(5, 150, 105, 0.1);
+    color: var(--success);
+    border-radius: 0.3rem;
+    margin-left: 0.5rem;
+  }
+
+  .service-rating {
+    color: #fbbf24;
+    margin-bottom: 1rem;
+  }
+
+  .service-price {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+
+  .view-btn {
+    width: 100%;
+    padding: 0.75rem;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 120ms ease;
+  }
+
+  .view-btn:hover {
+    background: #4338ca;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 3rem;
+    background: white;
+    border-radius: 0.75rem;
+    border: 1px solid var(--border);
+  }
+
+  .empty-state i {
+    font-size: 3rem;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+
+  .empty-state p {
+    color: var(--muted);
+    font-size: 1.1rem;
+  }
+</style>
+
+<div class="breadcrumb">
+  <a href="{% url 'services:home' %}">Home</a>
+  <span>/</span>
+  <a href="{% url 'services:categories' %}">Categories</a>
+  <span>/</span>
+  <span>{{ category.name }}</span>
+</div>
+
+<div class="category-header">
+  <div class="category-header-icon">
+    <i class="fas {{ category.icon }}"></i>
+  </div>
+  <div class="category-header-info">
+    <h1>{{ category.name }}</h1>
+    <p>{% if category.description %}{{ category.description }}{% else %}Browse professional {{ category.name|lower }} services{% endif %}</p>
+  </div>
+</div>
+
+<div class="filters-section">
+  <form method="get" class="filters-grid">
+    <div class="filter-group">
+      {{ filter.form.q.label_tag }}
+      {{ filter.form.q }}
+    </div>
+    <div class="filter-group">
+      {{ filter.form.location.label_tag }}
+      {{ filter.form.location }}
+    </div>
+    <div class="filter-group">
+      {{ filter.form.min_price.label_tag }}
+      {{ filter.form.min_price }}
+    </div>
+    <div class="filter-group">
+      {{ filter.form.max_price.label_tag }}
+      {{ filter.form.max_price }}
+    </div>
+    <div class="filter-group">
+      {{ filter.form.min_rating.label_tag }}
+      {{ filter.form.min_rating }}
+    </div>
+    <div class="filter-group">
+      {{ filter.form.ordering.label_tag }}
+      {{ filter.form.ordering }}
+    </div>
+    <button type="submit" class="filter-btn">Apply Filters</button>
+  </form>
+</div>
+
+<div class="services-header">
+  <h2 style="margin: 0;">Services in {{ category.name }}</h2>
+  <span class="services-count">{{ page_obj.start_index }}-{{ page_obj.end_index }} of {{ paginator.count }} service{{ paginator.count|pluralize }}</span>
+</div>
+
+{% if services %}
+<div class="grid grid-3" style="margin-bottom: 2rem;">
+  {% for service in services %}
+  <div class="service-card">
+    <div class="service-image">
+      {% if service.image %}
+        <img src="{{ service.image.url }}" />
+      {% else %}
+        <i class="fas fa-tools"></i>
+      {% endif %}
+    </div>
+    <div class="service-info">
+      <h3 class="service-title">{{ service.title }}</h3>
+      <div class="service-provider">
+        <a href="{% url 'services:provider_profile' service.provider.id %}" class="provider-link">
+          <i class="fas fa-user-circle"></i> {{ service.provider.name }}
+          {% if service.provider.location %}
+            <span style="color: var(--muted); font-size: 0.85rem;"> • {{ service.provider.location }}</span>
+          {% endif %}
+        </a>
+        {% if service.provider.certificate_upload %}
+          <span class="provider-badge">
+            <i class="fas fa-check-circle"></i> Verified
+          </span>
+        {% endif %}
+      </div>
+      {% if service.provider.experience or service.provider.skills %}
+      <div style="margin-top: 0.4rem; font-size: 0.82rem; color: var(--muted);">
+        {% if service.provider.experience %}
+          <span><strong>Exp:</strong> {{ service.provider.experience|truncatechars:70 }}</span>
+        {% endif %}
+        {% if service.provider.skills %}
+          <span style="margin-left: 0.4rem;"><strong>Skills:</strong> {{ service.provider.skills|truncatechars:70 }}</span>
+        {% endif %}
+      </div>
+      {% endif %}
+      <div class="service-rating">
+        <i class="fas fa-star"></i> {{ service.rating|default:"0"|floatformat:1 }} ({{ service.reviews_count }} reviews)
+      </div>
+      <div class="service-price">${{ service.price }}</div>
+      <a href="{% url 'services:service_detail' service.id %}" style="text-decoration: none;">
+        <button class="view-btn">View Details</button>
+      </a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if is_paginated %}
+<div class="pagination-container" style="display: flex; justify-content: center; margin-top: 2rem; margin-bottom: 2rem;">
+  <div class="pagination" style="display: flex; gap: 0.5rem; align-items: center;">
+    {% if page_obj.has_previous %}
+      <a href="?{% for key,value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}" class="pagination-btn" style="padding: 0.5rem 1rem; background: var(--accent); color: white; text-decoration: none; border-radius: 0.5rem; font-weight: 500;">
+        <i class="fas fa-chevron-left"></i> Previous
+      </a>
+    {% endif %}
+
+    <span class="pagination-info" style="color: var(--muted); font-size: 0.9rem;">
+      Page {{ page_obj.number }} of {{ paginator.num_pages }}
+    </span>
+
+    {% if page_obj.has_next %}
+      <a href="?{% for key,value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}" class="pagination-btn" style="padding: 0.5rem 1rem; background: var(--accent); color: white; text-decoration: none; border-radius: 0.5rem; font-weight: 500;">
+        Next <i class="fas fa-chevron-right"></i>
+      </a>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+{% else %}
+<div class="empty-state">
+  <i class="fas fa-search"></i>
+  <p>No services found matching your filters.</p>
+  <p style="font-size: 0.95rem; margin-top: 1rem;">Try adjusting your filters or browse other categories.</p>
+</div>
+{% endif %}
+{% endblock %}

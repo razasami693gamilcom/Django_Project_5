@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}My Services — Home Services{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 1000px; margin: 0 auto;">
+  <h1>My Services</h1>
+  <p>Manage your services here.</p>
+
+  <div style="margin-bottom: 1.5rem;">
+    <a href="{% url 'services:add_service' %}" class="btn">Add New Service</a>
+  </div>
+
+  {% if services %}
+    <div style="display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+      {% for service in services %}
+      <div class="card" style="padding: 1rem;">
+        <img src="{{ service.image.url }}" alt="{{ service.title }}" style="width: 100%; height: 150px; object-fit: cover; border-radius: 8px;">
+        <h3>{{ service.title }}</h3>
+        <p>{{ service.description|truncatechars:100 }}</p>
+        <p><strong>Category:</strong> {{ service.category.name }}</p>
+        <p><strong>Price:</strong> ${{ service.price }}</p>
+        <p><strong>Status:</strong> {{ service.get_status_display }}</p>
+        <p><strong>Rating:</strong> {{ service.rating|floatformat:1 }} ⭐ ({{ service.reviews_count }} reviews)</p>
+        <div style="margin-top: 1rem;">
+          <a href="{% url 'services:service_detail' service.id %}" class="btn">View</a>
+          <!-- Add edit and delete links if needed -->
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p>You haven't added any services yet. <a href="{% url 'services:add_service' %}">Add your first service</a>.</p>
+  {% endif %}
+
+  <div style="margin-top: 2rem; text-align: center;">
+    <a href="{% url 'users:dashboard' %}">Back to Dashboard</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}Home Services{% endblock %}</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    :root {
+      --bg: #f5f6fb;
+      --card: #ffffff;
+      --text: #1f2733;
+      --muted: #6b7280;
+      --accent: #4f46e5;
+      --border: rgba(31, 39, 51, 0.12);
+      --danger: #d92d20;
+      --success: #059669;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding: 0.9rem 1.5rem;
+      background: #ffffff;
+      border-bottom: 1px solid rgba(79, 70, 229, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 16px rgba(31, 39, 51, 0.12);
+    }
+
+    header .brand {
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      font-size: 1.4rem;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    header nav a {
+      font-size: 0.95rem;
+      transition: color 120ms ease, background 120ms ease, padding 120ms ease, transform 120ms ease;
+      padding: 0.47rem 0.75rem;
+      border-radius: 0.55rem;
+      font-weight: 600;
+      color: rgba(31, 39, 51, 0.85);
+    }
+
+    header nav a:hover {
+      color: #fff;
+      background: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    header nav .nav-auth-section {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      margin-left: auto;
+      padding-left: 1rem;
+      border-left: 2px solid rgba(31, 39, 51, 0.12);
+    }
+
+    header nav .user-greeting {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    header nav .dashboard-link {
+      background: rgba(79, 70, 229, 0.15);
+      color: var(--accent);
+      font-weight: 700;
+      padding: 0.55rem 0.95rem;
+      border-radius: 0.45rem;
+    }
+
+    header nav .dashboard-link:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+
+
+    header nav {
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    header nav a {
+      font-size: 0.95rem;
+      transition: color 120ms ease, background 120ms ease, padding 120ms ease;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.5rem;
+    }
+
+    header nav a:hover {
+      color: #fff;
+      background: var(--accent);
+    }
+
+    header nav .nav-auth-section {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      margin-left: auto;
+      padding-left: 1rem;
+      border-left: 2px solid var(--border);
+    }
+
+    header nav .user-greeting {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    header nav .dashboard-link {
+      background: rgba(79, 70, 229, 0.15);
+      color: var(--accent);
+      font-weight: 600;
+      padding: 0.6rem 1rem;
+      border-radius: 0.5rem;
+    }
+
+    header nav .dashboard-link:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      box-shadow: 0 12px 38px rgba(31, 39, 51, 0.05);
+      transition: transform 120ms ease, box-shadow 120ms ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 48px rgba(31, 39, 51, 0.12);
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+    }
+
+    label {
+      font-weight: 600;
+    }
+
+    input,
+    select,
+    textarea {
+      padding: 0.75rem;
+      border-radius: 0.55rem;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      outline: none;
+      font: inherit;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: 3px solid rgba(79, 70, 229, 0.25);
+      border-color: rgba(79, 70, 229, 0.4);
+    }
+
+    button {
+      cursor: pointer;
+      padding: 0.85rem 1.2rem;
+      border-radius: 0.7rem;
+      font-weight: 700;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      transition: transform 120ms ease, background 120ms ease;
+    }
+
+    button:hover {
+      background: #4338ca;
+      transform: translateY(-1px);
+    }
+
+    button.secondary {
+      background: transparent;
+      border: 1px solid rgba(31, 39, 51, 0.12);
+      color: var(--text);
+    }
+
+    button.secondary:hover {
+      background: rgba(31, 39, 51, 0.04);
+    }
+
+    .alert {
+      padding: 1rem;
+      border-radius: 0.75rem;
+      border: 1px solid rgba(31, 39, 51, 0.12);
+      background: rgba(79, 70, 229, 0.1);
+      color: rgba(31, 39, 51, 0.9);
+      margin-bottom: 1rem;
+    }
+
+    .alert.error {
+      background: rgba(217, 45, 32, 0.12);
+      border-color: rgba(217, 45, 32, 0.25);
+      color: var(--danger);
+    }
+
+    .alert.success {
+      background: rgba(5, 150, 105, 0.1);
+      border-color: rgba(5, 150, 105, 0.25);
+      color: var(--success);
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+      border-top: 1px solid var(--border);
+      margin-top: 3rem;
+    }
+
+    .grid {
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    .grid-2 {
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    }
+
+    .grid-3 {
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    }
+
+    .grid-4 {
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.4rem 0.8rem;
+      border-radius: 0.5rem;
+      background: rgba(79, 70, 229, 0.1);
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .text-center {
+      text-align: center;
+    }
+
+    .mb-1 {
+      margin-bottom: 1rem;
+    }
+
+    .mb-2 {
+      margin-bottom: 2rem;
+    }
+
+    .mt-2 {
+      margin-top: 2rem;
+    }
+
+    .flex {
+      display: flex;
+      align-items: center;
+    }
+
+    .gap-1 {
+      gap: 1rem;
+    }
+
+    .rating {
+      color: #fbbf24;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="{% url 'services:home' %}">
+      <i class="fas fa-home"></i> HomeServices
+    </a>
+    <nav>
+      <a href="{% url 'services:home' %}">Home</a>
+      <a href="{% url 'services:categories' %}">Categories</a>
+      <a href="{% url 'services:service_list' %}">Browse Services</a>
+      
+      {% if user.is_authenticated %}
+        <div class="nav-auth-section">
+          {% if user.role == 'customer' %}
+            <a href="{% url 'users:dashboard' %}" class="dashboard-link" title="View your bookings and dashboard">
+              <i class="fas fa-th-large"></i> Dashboard
+            </a>
+          {% elif user.role == 'provider' %}
+            <a href="{% url 'users:dashboard' %}" class="dashboard-link" title="Manage your services">
+              <i class="fas fa-briefcase"></i> Provider Dashboard
+            </a>
+            <a href="{% url 'services:add_service' %}" title="Add a new service">
+              <i class="fas fa-plus"></i> Add Service
+            </a>
+          {% elif user.role == 'admin' %}
+            <a href="{% url 'users:dashboard' %}" class="dashboard-link" title="Admin Dashboard">
+              <i class="fas fa-user-shield"></i> Admin Panel
+            </a>
+          {% endif %}
+          
+          <span class="user-greeting"><i class="fas fa-user-circle"></i> {{ user.name }}</span>
+          <a href="{% url 'users:logout' %}" title="Logout" style="color: var(--danger);">
+            <i class="fas fa-sign-out-alt"></i> Logout
+          </a>
+        </div>
+      {% else %}
+        <div class="nav-auth-section">
+          <a href="{% url 'users:login' %}"><i class="fas fa-sign-in-alt"></i> Login</a>
+          <a href="{% url 'users:signup' %}" style="background: var(--accent); color: #fff; padding: 0.6rem 1rem;"><i class="fas fa-user-plus"></i> Sign Up</a>
+        </div>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main>
+    {% if messages %}
+    {% for message in messages %}
+    <div class="alert {% if message.tags %}{{ message.tags }}{% else %}success{% endif %}">{{ message }}</div>
+    {% endfor %}
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    <p>&copy; 2026 HomeServices. Connect with Professional Service Providers.</p>
+  </footer>
+</body>
+</html>

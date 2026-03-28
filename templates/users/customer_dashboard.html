@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}Customer Dashboard — Home Services{% endblock %}
+
+{% block content %}
+<div style="max-width: 1200px; margin: 0 auto;">
+  <h1 style="margin-bottom: 0.5rem;">Customer Dashboard</h1>
+  <p style="color: var(--muted); margin-bottom: 2rem;">Welcome back, {{ request.user.name }}. Browse services and manage your bookings.</p>
+
+  <!-- Quick Stats -->
+  <div class="grid grid-3" style="margin-bottom: 2rem;">
+    <div class="card" style="padding: 1.5rem; text-align: center;">
+      <p style="font-size: 2.5rem; color: var(--accent); font-weight: 700; margin: 0;">{{ pending_bookings }}</p>
+      <p style="color: var(--muted); margin: 0.5rem 0 0 0;">Pending Bookings</p>
+    </div>
+    <div class="card" style="padding: 1.5rem; text-align: center;">
+      <p style="font-size: 2.5rem; color: var(--success); font-weight: 700; margin: 0;">{{ completed_bookings }}</p>
+      <p style="color: var(--muted); margin: 0.5rem 0 0 0;">Completed Services</p>
+    </div>
+    <div class="card" style="padding: 1.5rem; text-align: center;">
+      <p style="font-size: 2.5rem; color: #8b5cf6; font-weight: 700; margin: 0;">{{ request.user.bookings.all.count }}</p>
+      <p style="color: var(--muted); margin: 0.5rem 0 0 0;">Total Bookings</p>
+    </div>
+  </div>
+
+  <!-- Profile and Actions -->
+  <div class="grid grid-2" style="margin-bottom: 2rem;">
+    <div class="card">
+      <h2 style="margin-top: 0;">Your Profile</h2>
+      {% if request.user.profile_image %}
+        <img src="{{ request.user.profile_image.url }}" alt="Profile" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; margin-bottom: 1rem; border: 3px solid var(--accent);">
+      {% else %}
+        <div style="width: 100px; height: 100px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 2rem; margin-bottom: 1rem;">
+          <i class="fas fa-user"></i>
+        </div>
+      {% endif %}
+      <p><strong>Email:</strong> {{ request.user.email }}</p>
+      <p><strong>Phone:</strong> {{ request.user.phone }}</p>
+      <p><strong>Address:</strong> {{ request.user.address|default:"Not set" }}</p>
+      <p><strong>Member Since:</strong> {{ request.user.created_at|date:"M d, Y" }}</p>
+      <a href="{% url 'users:customer_profile' %}" class="btn" style="display: inline-block; margin-top: 1rem;"><i class="fas fa-edit"></i> Update Profile</a>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top: 0;">Quick Actions</h2>
+      <p style="color: var(--muted);">Find and book services you need</p>
+      <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+        <a href="{% url 'services:home' %}" class="btn" style="text-align: center;"><i class="fas fa-home"></i> Browse Categories</a>
+        <a href="{% url 'services:service_list' %}" class="btn" style="text-align: center;"><i class="fas fa-search"></i> Search Services</a>
+        <a href="{% url 'services:categories' %}" class="btn" style="text-align: center;"><i class="fas fa-list"></i> View All Categories</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Bookings -->
+  <div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+      <h2 style="margin: 0;">Your Recent Bookings</h2>
+      <a href="{% url 'bookings:booking_list' %}" class="btn" style="font-size: 0.9rem;"><i class="fas fa-list"></i> View All</a>
+    </div>
+    {% if recent_bookings %}
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse;">
+          <thead style="background: var(--bg); border-bottom: 2px solid var(--border);">
+            <tr>
+              <th style="padding: 1rem; text-align: left; font-weight: 600;">Service</th>
+              <th style="padding: 1rem; text-align: left; font-weight: 600;">Provider</th>
+              <th style="padding: 1rem; text-align: left; font-weight: 600;">Date</th>
+              <th style="padding: 1rem; text-align: left; font-weight: 600;">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for booking in recent_bookings %}
+              <tr style="border-bottom: 1px solid var(--border);">
+                <td style="padding: 1rem;"><strong>{{ booking.service.title }}</strong></td>
+                <td style="padding: 1rem;">{{ booking.provider.name }}</td>
+                <td style="padding: 1rem;">{{ booking.date|date:"M d, Y" }} at {{ booking.time|time:"g:i A" }}</td>
+                <td style="padding: 1rem;">
+                  <span class="badge" style="background: 
+                    {% if booking.status == 'pending' %}rgba(251, 146, 60, 0.2); color: #ea580c;
+                    {% elif booking.status == 'accepted' %}rgba(34, 197, 94, 0.2); color: var(--success);
+                    {% elif booking.status == 'in_progress' %}rgba(139, 92, 246, 0.2); color: #8b5cf6;
+                    {% elif booking.status == 'completed' %}rgba(79, 70, 229, 0.1); color: var(--accent);
+                    {% elif booking.status == 'cancelled' %}rgba(217, 45, 32, 0.2); color: var(--danger);
+                    {% else %}rgba(100, 116, 139, 0.2); color: var(--muted);
+                    {% endif %}">
+                    {{ booking.get_status_display }}
+                  </span>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p style="text-align: center; color: var(--muted); padding: 2rem;">No bookings yet. <a href="{% url 'services:service_list' %}">Start browsing services</a></p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

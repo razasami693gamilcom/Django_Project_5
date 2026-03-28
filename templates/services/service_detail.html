@@ -1,0 +1,643 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ service.title }} - Home Services{% endblock %}
+
+{% block content %}
+<style>
+  .breadcrumb {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .breadcrumb a {
+    color: var(--accent);
+  }
+
+  .service-detail-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-bottom: 2rem;
+  }
+
+  .service-image-section {
+    background: white;
+    border-radius: 1rem;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .service-image {
+    width: 100%;
+    min-height: 400px;
+    background: linear-gradient(135deg, #e0e7ff 0%, #fdd6ff 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 6rem;
+  }
+
+  .service-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .service-info-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .service-header {
+    background: white;
+    padding: 2rem;
+    border-radius: 1rem;
+    border: 1px solid var(--border);
+  }
+
+  .service-badge {
+    display: inline-block;
+    background: rgba(79, 70, 229, 0.1);
+    color: var(--accent);
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+  }
+
+  .service-title {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .service-provider-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .provider-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+    font-size: 1.5rem;
+  }
+
+  .provider-details h4 {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .provider-details p {
+    margin: 0.2rem 0 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .service-rating {
+    color: #fbbf24;
+    font-size: 1.1rem;
+  }
+
+  .service-pricing {
+    background: white;
+    padding: 2rem;
+    border-radius: 1rem;
+    border: 1px solid var(--border);
+  }
+
+  .price-label {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .price {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+  }
+
+  .book-btn {
+    width: 100%;
+    padding: 1rem;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 0.7rem;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background 120ms ease;
+  }
+
+  .book-btn:hover {
+    background: #4338ca;
+  }
+
+  .book-btn:disabled {
+    background: var(--muted);
+    cursor: not-allowed;
+  }
+
+  .description-section {
+    background: white;
+    padding: 2rem;
+    border-radius: 1rem;
+    border: 1px solid var(--border);
+  }
+
+  .section-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin: 0 0 1rem 0;
+  }
+
+  .description-text {
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 1rem;
+  }
+
+  .features-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .feature-item {
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    background: rgba(79, 70, 229, 0.05);
+    border-radius: 0.5rem;
+  }
+
+  .feature-icon {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .related-services {
+    background: white;
+    padding: 2rem;
+    border-radius: 1rem;
+    border: 1px solid var(--border);
+  }
+
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .related-card {
+    padding: 1rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--border);
+    text-align: center;
+    transition: all 120ms ease;
+  }
+
+  .related-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(31, 39, 51, 0.1);
+  }
+
+  .related-icon {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .related-title {
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin: 0;
+  }
+
+  .related-price {
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin-top: 0.5rem;
+  }
+
+  .booking-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .booking-modal.active {
+    display: flex;
+  }
+
+  .modal-content {
+    background: white;
+    padding: 2rem;
+    border-radius: 1rem;
+    max-width: 500px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .modal-close {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: var(--muted);
+  }
+
+  @media (max-width: 768px) {
+    .service-detail-container {
+      grid-template-columns: 1fr;
+    }
+
+    .service-title {
+      font-size: 1.5rem;
+    }
+
+    .price {
+      font-size: 2rem;
+    }
+  }
+</style>
+
+<div class="breadcrumb">
+  <a href="{% url 'services:home' %}">Home</a>
+  <span>/</span>
+  <a href="{% url 'services:categories' %}">Categories</a>
+  <span>/</span>
+  <a href="{% url 'services:category_detail' service.category.id %}">{{ service.category.name }}</a>
+  <span>/</span>
+  <span>{{ service.title }}</span>
+</div>
+
+<div class="service-detail-container">
+  <!-- Image Section -->
+  <div class="service-image-section">
+    <div class="service-image">
+      {% if service.image %}
+        <img src="{{ service.image.url }}" />
+      {% else %}
+        <i class="fas fa-tools"></i>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Info Section -->
+  <div class="service-info-section">
+    <!-- Header -->
+    <div class="service-header">
+      <span class="service-badge">{{ service.category.name }}</span>
+      <h1 class="service-title">{{ service.title }}</h1>
+      <div class="service-rating">
+        <i class="fas fa-star"></i> {{ service.rating|default:"0" }} ({{ service.reviews_count }} reviews)
+      </div>
+      <div class="service-provider-info">
+        <div class="provider-avatar">
+          {{ service.provider.name|first }}
+        </div>
+        <div class="provider-details">
+          <h4>{{ service.provider.name }}</h4>
+          <p><i class="fas fa-phone"></i> {{ service.provider.phone }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pricing -->
+    <div class="service-pricing">
+      <div class="price-label">Price per Service</div>
+      <div class="price">${{ service.price }}</div>
+      {% if user.is_authenticated and user.role == 'customer' %}
+        {% if user_booking %}
+          <button class="book-btn" disabled style="background: var(--success);">
+            <i class="fas fa-check"></i> Booked on {{ user_booking.date|date:"M d, Y" }} at {{ user_booking.time|time:"g:i A" }}
+          </button>
+          <p style="text-align: center; color: var(--muted); margin-top: 1rem; font-size: 0.9rem;">
+            <a href="{% url 'users:dashboard' %}" style="color: var(--accent);">View your booking</a>
+          </p>
+        {% else %}
+          <button class="book-btn" onclick="openBookingModal()">
+            <i class="fas fa-calendar-check"></i> Book Service
+          </button>
+        {% endif %}
+      {% elif not user.is_authenticated %}
+        <a href="{% url 'users:login' %}" style="text-decoration: none;">
+          <button class="book-btn" style="background: var(--accent);">
+            <i class="fas fa-sign-in-alt"></i> Login to Book
+          </button>
+        </a>
+      {% else %}
+        <button class="book-btn" disabled style="background: var(--muted);">
+          <i class="fas fa-lock"></i> Customers Only
+        </button>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Description Section -->
+<div class="description-section">
+  <h2 class="section-title">About This Service</h2>
+  <p class="description-text">{{ service.description }}</p>
+
+  <div class="features-list">
+    <div class="feature-item">
+      <div class="feature-icon">✓</div>
+      <div>Professional Service</div>
+    </div>
+    <div class="feature-item">
+      <div class="feature-icon">✓</div>
+      <div>Verified Provider</div>
+    </div>
+    <div class="feature-item">
+      <div class="feature-icon">✓</div>
+      <div>Satisfaction Guaranteed</div>
+    </div>
+    <div class="feature-item">
+      <div class="feature-icon">✓</div>
+      <div>Secure Payment</div>
+    </div>
+  </div>
+</div>
+
+<!-- Provider Profile Section -->
+<div style="background: linear-gradient(135deg, rgba(79, 70, 229, 0.05) 0%, rgba(67, 56, 202, 0.02) 100%); padding: 2rem; border-radius: 1rem; border: 1px solid rgba(79, 70, 229, 0.1); margin-top: 2rem;">
+  <h2 class="section-title"><i class="fas fa-user-check"></i> About the Service Provider</h2>
+  
+  <div style="display: grid; grid-template-columns: auto 1fr auto; gap: 1.5rem; align-items: start; margin-top: 1.5rem;">
+    <!-- Provider Info -->
+    <div style="text-align: center;">
+      {% if service.provider.profile_image %}
+        <img src="{{ service.provider.profile_image.url }}" alt="{{ service.provider.name }}" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid var(--accent);">
+      {% else %}
+        <div style="width: 100px; height: 100px; border-radius: 50%; background: linear-gradient(135deg, var(--accent) 0%, #7c3aed 100%); display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem;">
+          <i class="fas fa-user"></i>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Details -->
+    <div>
+      <h3 style="margin: 0 0 0.5rem 0; font-size: 1.2rem;">{{ service.provider.name }}</h3>
+      <p style="margin: 0.25rem 0; color: var(--muted); font-size: 0.95rem;">
+        <i class="fas fa-briefcase"></i> Professional Service Provider
+      </p>
+      
+      {% if service.provider.location %}
+        <p style="margin: 0.5rem 0 0 0; color: var(--muted); font-weight: 600; padding: 0.5rem; background: rgba(239, 68, 68, 0.1); border-radius: 0.5rem;">
+          <i class="fas fa-map-marker-alt" style="color: #ef4444;"></i> <strong>Service Area:</strong> {{ service.provider.location }}
+        </p>
+      {% else %}
+        <p style="margin: 0.5rem 0 0 0; color: #f87171; font-weight: 600; padding: 0.5rem; background: rgba(248, 113, 113, 0.1); border-radius: 0.5rem;">
+          <i class="fas fa-exclamation-circle"></i> Location not specified
+        </p>
+      {% endif %}
+
+      {% if service.provider.availability %}
+        <p style="margin: 0.25rem 0 0 0; color: var(--muted);">
+          <i class="fas fa-calendar"></i> {{ service.provider.availability }}
+        </p>
+      {% endif %}
+
+      {% if service.provider.experience %}
+        <p style="margin: 0.75rem 0 0 0; color: var(--muted);">
+          <i class="fas fa-briefcase"></i> <strong>Experience:</strong> {{ service.provider.experience }}
+        </p>
+      {% endif %}
+
+      {% if service.provider.skills %}
+        <p style="margin: 0.25rem 0 0 0; color: var(--muted);">
+          <i class="fas fa-tools"></i> <strong>Skills:</strong>
+          {% for skill in service.provider.skills.split(',') %}
+            {% if skill.strip %}
+              <span style="display:inline-block; margin:0.12rem 0.25rem 0.12rem 0; padding:0.18rem 0.4rem; background: rgba(99, 102, 241, 0.1); color: #4f46e5; border-radius: 999px; font-size:0.80rem;">{{ skill.strip }}</span>
+            {% endif %}
+          {% endfor %}
+        </p>
+      {% endif %}
+
+      <div style="margin-top: 0.8rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+        {% if service.provider.certificate_upload %}
+          <a href="{{ service.provider.certificate_upload.url }}" target="_blank" style="color: #16a34a; font-weight:600;"><i class="fas fa-award"></i> View Certificate</a>
+        {% endif %}
+        {% if service.provider.cnic_upload %}
+          <a href="{{ service.provider.cnic_upload.url }}" target="_blank" style="color: #1d4ed8; font-weight:600;"><i class="fas fa-id-card"></i> View CNIC</a>
+        {% endif %}
+      </div>
+
+      <div style="margin-top: 1rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+        {% if service.provider.certificate_upload %}
+          <span style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: rgba(5, 150, 105, 0.1); color: var(--success); border-radius: 0.5rem; font-size: 0.9rem;">
+            <i class="fas fa-award"></i> Certified Professional
+          </span>
+        {% endif %}
+        {% if service.provider.cnic_upload %}
+          <span style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: rgba(59, 130, 246, 0.1); color: #2563eb; border-radius: 0.5rem; font-size: 0.9rem;">
+            <i class="fas fa-check-circle"></i> Verified
+          </span>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Stats & CTA -->
+    <div style="text-align: center;">
+      <div style="margin-bottom: 1rem;">
+        {% if service.provider.rating > 0 %}
+        <p style="margin: 0 0 0.25rem 0; font-size: 1.8rem; font-weight: 700; color: var(--accent);">
+          {{ service.provider.rating|floatformat:1 }}
+        </p>
+        <div style="font-size: 1.2rem; color: #fbbf24; margin-bottom: 0.5rem;">
+          {% for i in "x"|rjust:service.provider.rating|stringformat:"d" %}⭐{% endfor %}
+        </div>
+        <p style="margin: 0; color: var(--muted); font-size: 0.9rem;">
+          Based on customer reviews
+        </p>
+        {% else %}
+        <p style="margin: 0 0 0.25rem 0; font-size: 1.2rem; font-weight: 700; color: var(--muted);">
+          No ratings yet
+        </p>
+        <p style="margin: 0; color: var(--muted); font-size: 0.9rem;">
+          Be the first to review
+        </p>
+        {% endif %}
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+        {% if service.provider.rating > 0 %}
+        <a href="{% url 'reviews:provider_reviews' service.provider.id %}" class="btn" style="display: inline-block; padding: 0.6rem 1rem; text-decoration: none; font-size: 0.9rem;">
+          <i class="fas fa-comments"></i> View Reviews
+        </a>
+        {% endif %}
+        <a href="{% url 'services:provider_profile' service.provider.id %}" class="btn" style="display: inline-block; padding: 0.8rem 1.5rem; text-decoration: none;">
+          <i class="fas fa-user"></i> View Full Profile
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Related Services -->
+{% if related_services %}
+<div class="related-services" style="margin-top: 2rem;">
+  <h2 class="section-title">Related Services</h2>
+  <div class="related-grid">
+    {% for related in related_services %}
+    <a href="{% url 'services:service_detail' related.id %}" style="text-decoration: none; color: inherit;">
+      <div class="related-card">
+        <div class="related-icon">
+          {% if related.image %}
+            <img src="{{ related.image.url }}" style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover;" />
+          {% else %}
+            <i class="fas fa-tools"></i>
+          {% endif %}
+        </div>
+        <p class="related-title">{{ related.title|truncatewords:3 }}</p>
+        <div class="related-price">${{ related.price }}</div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<!-- Booking Modal -->
+<div class="booking-modal" id="bookingModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 style="margin: 0;">Book {{ service.title }}</h2>
+      <button class="modal-close" onclick="closeBookingModal()">&times;</button>
+    </div>
+
+    <form method="post" action="{% url 'services:book_service' service.id %}" id="bookingForm">
+      {% csrf_token %}
+
+      <div class="form-field">
+        <label for="date">Preferred Date *</label>
+        <input type="date" id="date" name="date" required />
+      </div>
+
+      <div class="form-field">
+        <label for="time">Preferred Time *</label>
+        <input type="time" id="time" name="time" required />
+      </div>
+
+      <div class="form-field">
+        <label for="address">Service Address *</label>
+        <textarea id="address" name="address" rows="3" placeholder="Enter the address where the service should be provided..." required></textarea>
+      </div>
+
+      <div style="background: rgba(79, 70, 229, 0.1); padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem;">
+        <p style="margin: 0; font-size: 0.95rem;">
+          <strong>Total Price:</strong> <span style="color: var(--accent); font-weight: 700;">${{ service.price }}</span>
+        </p>
+      </div>
+
+      <button type="submit" class="book-btn" style="margin-bottom: 0.5rem;">
+        <i class="fas fa-check"></i> Confirm Booking
+      </button>
+      <button type="button" class="book-btn" style="background: transparent; color: var(--text); border: 1px solid var(--border);" onclick="closeBookingModal()">
+        Cancel
+      </button>
+    </form>
+  </div>
+</div>
+
+<script>
+  function openBookingModal() {
+    document.getElementById('bookingModal').classList.add('active');
+    // Set minimum date to today
+    const dateInput = document.getElementById('date');
+    const today = new Date();
+    today.setDate(today.getDate() + 1);
+    dateInput.min = today.toISOString().slice(0, 10);
+  }
+
+  function closeBookingModal() {
+    document.getElementById('bookingModal').classList.remove('active');
+  }
+
+  // Close modal when clicking outside
+  document.getElementById('bookingModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+      closeBookingModal();
+    }
+  });
+
+  // Handle booking form submission via AJAX
+  document.getElementById('bookingForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const submitBtn = this.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+    
+    fetch('{% url "services:book_service" service.id %}', {
+      method: 'POST',
+      body: formData,
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest',
+      }
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        // Show success message
+        alert(data.message);
+        closeBookingModal();
+        
+        // Redirect to booking detail page
+        setTimeout(() => {
+          window.location.href = data.redirect;
+        }, 500);
+      } else {
+        alert('Error: ' + data.message);
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+      }
+    })
+    .catch(error => {
+      console.error('Error:', error);
+      alert('An error occurred. Please try again.');
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = originalText;
+    });
+  });
+</script>
+{% endblock %}

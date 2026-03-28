@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Providers — Admin{% endblock %}
+
+{% block content %}
+<div style="max-width: 1200px; margin: 0 auto;">
+  <h1>Manage Providers</h1>
+  <p style="color: var(--muted);">Approve, disable or review provider accounts.</p>
+
+  <div style="margin: 1.5rem 0;">
+    <a href="{% url 'users:dashboard' %}" class="btn secondary"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+  </div>
+
+  {% if providers %}
+    <div class="card" style="overflow-x:auto;">
+      <table style="width:100%; border-collapse: collapse;">
+        <thead>
+        <tr>
+          <th>#</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Location</th>
+          <th>Phone</th>
+          <th>Account</th>
+          <th>Joined</th>
+          <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for provider in providers %}
+          <tr style="border-top:1px solid var(--border);">
+            <td>{{ forloop.counter }}</td>
+            <td>{{ provider.name }}</td>
+            <td>{{ provider.email }}</td>
+            <td>{{ provider.location|default:'-' }}</td>
+            <td>{{ provider.phone }}</td>
+            <td>
+              {% if provider.is_active %}
+                <span class="badge" style="background: rgba(5, 150, 105,0.15); color: #059669;">Approved</span>
+              {% else %}
+                <span class="badge" style="background: rgba(245, 158, 11,0.15); color: #b45309;">Pending approval</span>
+              {% endif %}
+            </td>
+            <td>{{ provider.created_at|date:'M d, Y' }}</td>
+            <td style="display:flex; gap:.35rem; flex-wrap:wrap;">
+              {% if not provider.is_active %}
+              <form action="{% url 'users:approve_provider' provider.id %}" method="post" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn">Approve</button>
+              </form>
+              {% endif %}
+              <form action="{% url 'users:toggle_provider_status' provider.id %}" method="post" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn secondary">{% if provider.is_active %}Disable{% else %}Unapprove{% endif %}</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p>No providers found.</p>
+  {% endif %}
+</div>
+{% endblock %}
